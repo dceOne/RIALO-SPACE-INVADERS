@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RIALO SPACE INVADERS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000000; /* Background dasar diubah menjadi hitam */
+            font-family: 'Arial', sans-serif;
+            color: white;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .title {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .menu-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .main-menu {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="black"/><circle cx="50" cy="50" r="40" fill="%2300ffff" opacity="0.2"/></svg>');
+        }
+        
+        .level-menu {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="black"/><circle cx="50" cy="50" r="40" fill="%2300ffff" opacity="0.2"/></svg>');
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 50px;
+            color: black;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 15px 30px;
+            margin: 10px 0;
+            cursor: pointer;
+            width: 200px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 255, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .difficulty-btn {
+            width: 180px;
+            margin: 8px 0;
+        }
+        
+        .easy { background: linear-gradient(45deg, #00ff00, #00cc00); }
+        .medium { background: linear-gradient(45deg, #ffff00, #ffcc00); }
+        .hard { background: linear-gradient(45deg, #ff0000, #cc0000); }
+        
+        .exit-btn {
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+            margin-top: 20px;
+        }
+        
+        #gameCanvas {
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            background: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .game-info {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-shadow: 0 0 5px #00ffff;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 0 20px;
+        }
+        
+        .control-btn {
+            background: rgba(0, 255, 255, 0.3);
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: white;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        
+        .shoot-btn {
+            background: rgba(255, 0, 0, 0.3);
+            border: 2px solid #ff0000;
+            font-size: 1.2em;
+        }
+        
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            border-radius: 20px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2em;
+            }
+            
+            .btn {
+                width: 180px;
+                font-size: 1.1em;
+                padding: 12px 25px;
+            }
+            
+            .control-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 1.3em;
+            }
+            
+            .logo {
+                width: 100px;
+                height: 100px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .title {
+                font-size: 1.8em;
+            }
+            
+            .menu-box {
+                padding: 20px;
+            }
+            
+            .btn {
+                width: 160px;
+                font-size: 1em;
+                padding: 10px 20px;
+            }
+            
+            .control-btn {
+                width: 65px;
+                height: 65px;
+            }
+            
+            .logo {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Menu -->
+    <div id="mainMenu" class="screen">
+        <div class="title">RIALO SPACE INVADERS</div>
+        <div class="menu-box main-menu">
+            <div class="logo">RIALO</div>
+            <button class="btn" onclick="showDifficulty()">PLAY</button>
+        </div>
+    </div>
+
+    <!-- Difficulty Selection -->
+    <div id="difficultyMenu" class="screen hidden">
+        <div class="title">SELECT DIFFICULTY</div>
+        <div class="menu-box level-menu">
+            <div class="logo">RIALO</div>
+            <button class="btn difficulty-btn easy" onclick="startGame('easy')">EASY</button>
+            <button class="btn difficulty-btn medium" onclick="startGame('medium')">MEDIUM</button>
+            <button class="btn difficulty-btn hard" onclick="startGame('hard')">HARD</button>
+            <button class="btn" onclick="showMainMenu()" style="background: #666; margin-top: 10px;">BACK</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="game-info">
+            <div>SCORE: <span id="score">0</span></div>
+            <div>LEVEL: <span id="level">1</span></div>
+            <div><button class="btn exit-btn" onclick="showMainMenu()" style="padding: 5px 15px; font-size: 0.9em;">EXIT</button></div>
+        </div>
+        <canvas id="gameCanvas" width="600" height="400"></canvas>
+        
+        <!-- Mobile Controls -->
+        <div class="controls">
+            <div class="control-btn" id="leftBtn">←</div>
+            <div class="control-btn shoot-btn" id="shootBtn">FIRE</div>
+            <div class="control-btn" id="rightBtn">→</div>
+        </div>
+    </div>
+
+    <script>
+        // Audio Elements
+        const clickSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==");
+        const shootSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==");
+        const explosionSound = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==");
+        const backgroundMusic = new Audio("data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==");
+
+        // Game Elements
+        const mainMenu = document.getElementById('mainMenu');
+        const difficultyMenu = document.getElementById('difficultyMenu');
+        const gameScreen = document.getElementById('gameScreen');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        const levelDisplay = document.getElementById('level');
+
+        // Mobile Control Buttons
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const shootBtn = document.getElementById('shootBtn');
+
+        // Game Variables
+        let currentDifficulty = 'easy';
+        let score = 0;
+        let gameActive = false;
+
+        // Player
+        const playerWidth = 60;
+        const playerHeight = 40;
+        let playerX = (canvas.width - playerWidth) / 2;
+        const playerSpeed = 8;
+
+        // Load player image - KEMBALI KE rialo21.png
+        const playerImage = new Image();
+        playerImage.src = 'rialo21.png'; // Menggunakan gambar asli Anda
+        playerImage.onload = function() {
+            console.log('Player image loaded successfully');
+        };
+        playerImage.onerror = function() {
+            console.log('Player image failed to load, using default shape');
+            // Fallback jika gambar tidak tersedia
+            playerImage.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40"><path d="M30 0 L60 40 L0 40 Z" fill="%2300ffff"/><rect x="15" y="20" width="30" height="20" fill="%230088ff"/></svg>';
+        };
+
+        // Bullets
+        let bullets = [];
+        const bulletSpeed = 7;
+        const bulletWidth = 4;
+        const bulletHeight = 12;
+
+        // Aliens
+        let aliens = [];
+        let alienRows, alienCols;
+        const alienWidth = 40;
+        const alienHeight = 30;
+        let alienSpeed;
+        let alienDirection = 1;
+
+        // Setup difficulty
+        function setupDifficulty(difficulty) {
+            switch(difficulty) {
+                case 'easy':
+                    alienRows = 3;
+                    alienCols = 6;
+                    alienSpeed = 1;
+                    break;
+                case 'medium':
+                    alienRows = 4;
+                    alienCols = 8;
+                    alienSpeed = 1.5;
+                    break;
+                case 'hard':
+                    alienRows = 5;
+                    alienCols = 10;
+                    alienSpeed = 2;
+                    break;
+            }
+        }
+
+        // Menu Functions
+        function playClickSound() {
+            clickSound.currentTime = 0;
+            clickSound.play();
+        }
+
+        function showMainMenu() {
+            playClickSound();
+            gameScreen.classList.add('hidden');
+            difficultyMenu.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+            gameActive = false;
+        }
+
+        function showDifficulty() {
+            playClickSound();
+            mainMenu.classList.add('hidden');
+            difficultyMenu.classList.remove('hidden');
+        }
+
+        function startGame(difficulty) {
+            playClickSound();
+            currentDifficulty = difficulty;
+            score = 0;
+            scoreDisplay.textContent = score;
+            levelDisplay.textContent = difficulty.toUpperCase();
+            
+            setupDifficulty(difficulty);
+            
+            difficultyMenu.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            initAliens();
+            gameActive = true;
+            gameLoop();
+        }
+
+        // Initialize Aliens
+        function initAliens() {
+            aliens = [];
+            for (let r = 0; r < alienRows; r++) {
+                for (let c = 0; c < alienCols; c++) {
+                    aliens.push({
+                        x: c * (alienWidth + 15) + 30,
+                        y: r * (alienHeight + 15) + 30,
+                        alive: true
+                    });
+                }
+            }
+        }
+
+        // Keyboard Controls
+        let rightPressed = false;
+        let leftPressed = false;
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') rightPressed = true;
+            else if (e.key === 'ArrowLeft') leftPressed = true;
+            else if (e.key === ' ' || e.key === 'Spacebar') shoot();
+            else if (e.key === 'Escape') showMainMenu();
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowRight') rightPressed = false;
+            else if (e.key === 'ArrowLeft') leftPressed = false;
+        });
+
+        // Mobile Controls
+        leftBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            leftPressed = true;
+        });
+        
+        leftBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            leftPressed = false;
+        });
+        
+        rightBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            rightPressed = true;
+        });
+        
+        rightBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            rightPressed = false;
+        });
+        
+        shootBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            shoot();
+        });
+
+        // Mouse controls for desktop testing
+        leftBtn.addEventListener('mousedown', () => leftPressed = true);
+        leftBtn.addEventListener('mouseup', () => leftPressed = false);
+        leftBtn.addEventListener('mouseleave', () => leftPressed = false);
+        
+        rightBtn.addEventListener('mousedown', () => rightPressed = true);
+        rightBtn.addEventListener('mouseup', () => rightPressed = false);
+        rightBtn.addEventListener('mouseleave', () => rightPressed = false);
+        
+        shootBtn.addEventListener('mousedown', shoot);
+
+        function shoot() {
+            if (!gameActive) return;
+            
+            shootSound.currentTime = 0;
+            shootSound.play();
+            
+            bullets.push({
+                x: playerX + playerWidth / 2 - bulletWidth / 2,
+                y: canvas.height - playerHeight - bulletHeight
+            });
+        }
+
+        // Drawing Functions
+        function drawPlayer() {
+            // Try to draw image, fallback to default shape
+            if (playerImage.complete && playerImage.naturalHeight !== 0) {
+                ctx.drawImage(playerImage, playerX, canvas.height - playerHeight - 10, playerWidth, playerHeight + 10);
+            } else {
+                // Fallback: draw spaceship shape
+                ctx.fillStyle = '#00ffff';
+                ctx.beginPath();
+                ctx.moveTo(playerX + playerWidth/2, canvas.height - playerHeight - 20);
+                ctx.lineTo(playerX, canvas.height - 10);
+                ctx.lineTo(playerX + playerWidth, canvas.height - 10);
+                ctx.closePath();
+                ctx.fill();
+                
+                ctx.fillStyle = '#0088ff';
+                ctx.fillRect(playerX + playerWidth/4, canvas.height - playerHeight, playerWidth/2, playerHeight);
+            }
+            
+            // Player glow
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 15;
+            if (playerImage.complete && playerImage.naturalHeight !== 0) {
+                ctx.drawImage(playerImage, playerX, canvas.height - playerHeight - 10, playerWidth, playerHeight + 10);
+            } else {
+                ctx.fillStyle = '#00ffff';
+                ctx.beginPath();
+                ctx.moveTo(playerX + playerWidth/2, canvas.height - playerHeight - 20);
+                ctx.lineTo(playerX, canvas.height - 10);
+                ctx.lineTo(playerX + playerWidth, canvas.height - 10);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function drawBullets() {
+            ctx.fillStyle = '#ffff00';
+            bullets.forEach(bullet => {
+                ctx.fillRect(bullet.x, bullet.y, bulletWidth, bulletHeight);
+                
+                // Bullet glow
+                ctx.shadowColor = '#ffff00';
+                ctx.shadowBlur = 8;
+                ctx.fillRect(bullet.x, bullet.y, bulletWidth, bulletHeight);
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        function drawAliens() {
+            aliens.forEach(alien => {
+                if (alien.alive) {
+                    ctx.fillStyle = '#ff0000';
+                    ctx.beginPath();
+                    ctx.arc(alien.x + alienWidth/2, alien.y + alienHeight/2, alienWidth/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Alien glow
+                    ctx.shadowColor = '#ff0000';
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(alien.x + alienWidth/2, alien.y + alienHeight/2, alienWidth/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    
+                    // Alien eyes
+                    ctx.fillStyle = '#ffff00';
+                    ctx.beginPath();
+                    ctx.arc(alien.x + alienWidth/3, alien.y + alienHeight/3, 3, 0, Math.PI * 2);
+                    ctx.arc(alien.x + 2*alienWidth/3, alien.y + alienHeight/3, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        function updateBullets() {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= bulletSpeed;
+
+                if (bullets[i].y < 0) {
+                    bullets.splice(i, 1);
+                }
+            }
+        }
+
+        function updateAliens() {
+            let moveDown = false;
+
+            aliens.forEach(alien => {
+                if (alien.alive) {
+                    alien.x += alienSpeed * alienDirection;
+
+                    if (alien.x + alienWidth > canvas.width || alien.x < 0) {
+                        moveDown = true;
+                    }
+                }
+            });
+
+            if (moveDown) {
+                alienDirection *= -1;
+                aliens.forEach(alien => {
+                    if (alien.alive) {
+                        alien.y += 20;
+                    }
+                });
+            }
+        }
+
+        function checkCollisions() {
+            bullets.forEach((bullet, bulletIndex) => {
+                aliens.forEach((alien, alienIndex) => {
+                    if (alien.alive &&
+                        bullet.x < alien.x + alienWidth &&
+                        bullet.x + bulletWidth > alien.x &&
+                        bullet.y < alien.y + alienHeight &&
+                        bullet.y + bulletHeight > alien.y) {
+                        
+                        explosionSound.currentTime = 0;
+                        explosionSound.play();
+                        
+                        alien.alive = false;
+                        bullets.splice(bulletIndex, 1);
+                        
+                        score += 5;
+                        scoreDisplay.textContent = score;
+                    }
+                });
+            });
+        }
+
+        function checkWin() {
+            const allDead = aliens.every(alien => !alien.alive);
+            if (allDead) {
+                setTimeout(() => {
+                    alert(`VICTORY!\nDifficulty: ${currentDifficulty.toUpperCase()}\nFinal Score: ${score}`);
+                    showDifficulty();
+                }, 500);
+                gameActive = false;
+            }
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw starfield background
+            ctx.fillStyle = '#ffffff';
+            for (let i = 0; i < 50; i++) {
+                ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 1, 1);
+            }
+            
+            // Update game state
+            if (rightPressed) playerX = Math.min(playerX + playerSpeed, canvas.width - playerWidth);
+            if (leftPressed) playerX = Math.max(playerX - playerSpeed, 0);
+            
+            updateBullets();
+            updateAliens();
+            checkCollisions();
+            checkWin();
+
+            // Draw game objects
+            drawPlayer();
+            drawBullets();
+            drawAliens();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Adjust canvas size for mobile
+        function resizeCanvas() {
+            const maxWidth = Math.min(600, window.innerWidth - 40);
+            const maxHeight = Math.min(400, window.innerHeight - 150);
+            
+            canvas.style.width = maxWidth + 'px';
+            canvas.style.height = maxHeight + 'px';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    </script>
+</body>
+</html>
